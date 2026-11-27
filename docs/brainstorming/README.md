@@ -13,4 +13,4 @@ falta.
 
 | Fecha | Tema | Participantes | Estado |
 |-------|------|---------------|--------|
-| | | | |
+| 2026-11-27 | [Eslabón prioritario de la cadena](2026-11-27-eslabon-prioritario.md) | Samuel Osorio + IA | 🟡 En discusión |
