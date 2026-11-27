@@ -1,0 +1,16 @@
+# 🧠 Registro de brainstorming
+
+Aquí queda el historial de las sesiones de brainstorming hechas con la IA,
+para que todo el equipo tenga contexto de qué se pensó, qué se decidió y qué
+falta.
+
+- Cada sesión es un archivo `YYYY-MM-DD-<tema>.md` basado en [`_plantilla.md`](_plantilla.md).
+- Lo genera automáticamente el skill `registro-brainstorming` al cerrar una
+  sesión de `/brainstorming`. También puedes pedirlo: *"registra esta sesión"*.
+- Los documentos de diseño completos van en [`../specs/`](../specs/).
+
+## Sesiones
+
+| Fecha | Tema | Participantes | Estado |
+|-------|------|---------------|--------|
+| | | | |
