@@ -1,0 +1,4 @@
+# Dependencias de la función Python en Vercel (api/index.py → mvp/backend)
+fastapi>=0.115
+itsdangerous>=2.2
+reportlab>=4.2

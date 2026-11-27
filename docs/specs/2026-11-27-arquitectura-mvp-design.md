@@ -379,3 +379,55 @@ medición. Las primeras pruebas usan tres fincas y un volumen pequeño de entreg
 - [IGAC, consulta por número predial](https://sigi.igac.gov.co/colombia-mapas/como-hacer-una-consulta-catastral/index.html).
 - [IGAC/SINIC, capa de terrenos con geometría poligonal y campo predial](https://sigi.igac.gov.co/habilitacion/rest/services/sinic/SINIC_DA/FeatureServer/3).
 - [JRC, cobertura forestal de 2020 como insumo para evaluar riesgo](https://forest-observatory.ec.europa.eu/forest).
+
+## Plan de implementación del MVP (2026-11-27)
+
+Aprobado por el usuario al pedir la construcción del prototipo. El código vive
+en `mvp/` (`backend/` FastAPI + SQLite, `frontend/` React + TypeScript + PWA).
+
+### Recortes y supuestos del MVP
+
+- **Sesión de demo:** cookie de sesión firmada (Starlette `SessionMiddleware`,
+  HttpOnly, SameSite=Lax) con usuarios y PIN de demostración. Las escrituras
+  exigen la cabecera `X-LeadAxiom-CSRF` (patrón de cabecera personalizada).
+  Antes del piloto se reemplaza por la biblioteca de identidad elegida.
+- **Catastro:** adaptador con un *extracto de demostración* sintético
+  (`backend/data/extracto_catastro_demo.geojson`), identificado como tal en la
+  interfaz. El adaptador real IGAC/SINIC queda pendiente de validar acceso.
+- **Evaluación satelital:** dos modos del proceso de trabajos.
+  `LEADAXIOM_SATELITE=prototipo` ejecuta `prototipos/semaforo_satelital/semaforo.py`
+  (fuentes reales, ~40 s por parcela). `simulado` (por defecto) produce un
+  resultado marcado como **simulación, no es evidencia**. Las dos parcelas
+  sembradas usan los resultados reales del prototipo (corrida 2026-11-27) con
+  su procedencia.
+- **Geometrías:** se aceptan GeoJSON Polygon/MultiPolygon en WGS84. Otro CRS se
+  rechaza con mensaje (la reproyección queda para la ampliación).
+- **Mapas base:** se cargan en línea; no se precachean teselas por licencia.
+  Los polígonos se ven sin conexión desde IndexedDB.
+- **Copilot Studio:** no se integra en esta iteración; los endpoints de lectura
+  quedan listos para un conector.
+- **Proceso de trabajos:** hilo dentro de la API en desarrollo, o proceso
+  separado con `python -m app.worker`. Usa arrendamientos con vencimiento.
+
+### Identidad visual
+
+Dirección "saco y planilla": colores del pergamino, la tinta y la cereza;
+códigos de lote en tipografía de esténcil como la marca de un saco de fique;
+estados como sellos de tinta; la recepción como tiquete de báscula; tablas con
+rayado de planilla. Fuentes empaquetadas para uso sin conexión.
+
+### Pasos
+
+1. Esquema SQLite, semillas del escenario (3 fincas, entregas, un lote
+   compartido) y pruebas del contrato de sincronización.
+2. `POST /api/sync` idempotente por UUID + hash, saldos transaccionales,
+   dispositivo operativo autorizado, dependencias pendientes; `GET /api/changes`.
+3. Lecturas autorizadas (fincas, entregas, lotes, pendientes, evidencias),
+   PDF del expediente con ReportLab y QR.
+4. Trabajos persistentes: consulta catastral y evaluación ambiental.
+5. PWA: Dexie, cola con reintentos y retroceso, recepción, bodega, mezcla con
+   reservas locales, etiqueta QR, despacho y compartir con la exportadora.
+6. Vista del técnico: registro de finca con NPN como texto, lindero catastral
+   y confirmación de la parcela con Leaflet-Geoman.
+7. Portal de Laura: lotes compartidos, composición, pendientes, mapa y PDF.
+8. Pruebas de los criterios 1–7, 10 y 12 (pytest + recorrido en navegador).

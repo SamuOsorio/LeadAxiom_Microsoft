@@ -1,0 +1,12 @@
+# Solo se sube lo necesario para el MVP (lista blanca)
+/*
+!/api
+!/mvp
+!/prototipos
+!/requirements.txt
+!/vercel.json
+node_modules
+.venv
+__pycache__
+mvp/backend/var
+mvp/frontend/dist
