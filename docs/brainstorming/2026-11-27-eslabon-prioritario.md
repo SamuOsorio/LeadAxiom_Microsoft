@@ -145,3 +145,40 @@ Los tres convergen en las mismas cuatro preguntas: **quién captura el polígono
 - [ ] Datos para el costo por lote: costo de la visita del técnico, fincas por acopio, lotes al año — AE / CSA con Hernán y Laura
 - [ ] Monto o rango de la prima y cuándo llega a Rosa — AE con Laura y Anke
 - [ ] Política de datos (consentimiento, roles, retención) — SE
+
+## Seguimiento 2026-11-27 (3) — EUDR e ideas de captura de polígonos
+
+### Aclaraciones
+
+- El polígono es el contorno de la finca (lista de puntos GPS). Sirve para probar el origen, cruzarlo con imágenes satelitales (no deforestación después de 2020), hacer el balance de masa y garantizar la unicidad.
+- **La verificación la hace la cadena, no la UE.** El operador (Anke) es el responsable legal y presenta la declaración de debida diligencia; Laura la recibe como exigencia contractual; las autoridades UE controlan después, por muestreo y según el riesgo. **Nuestra solución genera evidencia, no certifica.** La evidencia debe resistir una auditoría posterior: metadatos, registro inalterable, retención.
+- A validar (SE): fechas de aplicación vigentes del EUDR, nivel de riesgo de Colombia, plazo de retención.
+
+### Ideas de captura (divergencia)
+
+1. Reutilizar datos existentes (SICA/FNC, catastro IGAC, polígonos de certificadoras).
+2. Pre-dibujo con IA sobre imágenes satelitales; el humano solo confirma o ajusta.
+3. Confirmación asistida en la fila del acopio (tablet sin conexión con mapas descargados).
+4. Caminata del lindero con GPS sin conexión (ODK/KoBo/Open Foris Collect), aprovechando las visitas de técnicos.
+5. Promotores de trazabilidad: jóvenes de la vereda (p. ej. hijos de caficultores) y mujeres, pagados por finca capturada.
+6. Punto por WhatsApp desde la finca + nota de voz describiendo los linderos.
+7. Mapeo participativo por vereda: los vecinos validan los linderos entre sí.
+8. Captura aprovechando visitas o auditorías ya programadas de certificadoras.
+9. Drones por vereda (fase 2).
+10. Incentivo: **carril rápido en la fila** del acopio para productores ya registrados.
+
+### Propuesta de la IA sin confirmar: embudo combinado
+
+### Nubosidad (aclaración)
+
+- La deforestación es persistente → bastan composiciones de varias semanas o meses con los pixeles despejados (en el expediente queda el rango de fechas) + radar Sentinel-1 (alertas RADD / alertas integradas de GFW). Ojo: el radar se distorsiona en ladera.
+- Línea base de 2020: mapas oficiales ya compuestos (p. ej. cobertura forestal 2020 del JRC).
+- Semáforo de **4 colores**: 🟢 / 🟡 / 🔴 / ⚪ **gris = sin datos suficientes → campo con prioridad**. Nunca dar verde sin evidencia.
+
+### Rol del acopio en el flujo (propuesta de la IA)
+
+Los polígonos prueban que **la finca** está limpia; el acopio prueba que **el café del lote salió de esas fincas** (condición 1 de Anke). Flujo: identificar la finca en la recepción (cédula/QR, segundos) → pesaje, humedad y defectos (lo que Hernán ya anota, ahora digital y sin conexión) → **separar por estado de cumplimiento, no por finca**: bodega "apta UE" (finca en verde) vs. "no verificada" (va a EE. UU., Asia, etc.) → balance de masa en la recepción → pago y recibo por WhatsApp → lote consolidado con su composición (evento EPCIS de agregación) → despacho a la trilla con ID de lote y sincronización con el Wi-Fi del acopio. El acopio es además el punto de captura (tablet, promotores) y el canal por donde la prima vuelve a Rosa.
+
+### Embudo de captura (propuesta)
+
+Reutilizar (1) → pre-dibujo con IA (2) → confirmación del productor en la fila (3) o por WhatsApp (6) → validación satelital automática → campo solo para la muestra y los casos en rojo (4/5/8), con validación vecinal (7) como control adicional. Incentivos: carril rápido (10) + prima.
