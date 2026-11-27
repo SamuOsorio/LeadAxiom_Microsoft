@@ -1,0 +1,146 @@
+Mantendría el acopio como núcleo del sistema y utilizaría Microsoft Copilot para las capacidades de inteligencia artificial.
+
+## **1. Tecnologías propuestas**
+
+| Componente              | Tecnología               | ¿Para qué la utilizaríamos?                                                    |
+| ----------------------- | ------------------------ | ------------------------------------------------------------------------------ |
+| Frontend                | React + TypeScript       | Interfaces para los diferentes actores.                                        |
+| Aplicación offline      | PWA + Service Workers    | Permitir el funcionamiento sin internet.                                       |
+| Almacenamiento local    | IndexedDB + Dexie.js     | Guardar entregas, registros y mezclas sin conexión.                            |
+| Backend                 | Python + FastAPI         | Gestionar la lógica de negocio y las operaciones del sistema.                  |
+| Base de datos           | PostgreSQL               | Almacenar productores, entregas, lotes y evidencias.                           |
+| Datos geográficos       | PostGIS                  | Almacenar y consultar los polígonos de las parcelas.                           |
+| Mapas                   | Leaflet + Leaflet-Geoman | Visualizar, dibujar y modificar polígonos.                                     |
+| Imágenes satelitales    | Sentinel-2 y Landsat     | Evaluar cambios en la cobertura forestal.                                      |
+| Análisis ambiental      | Open Foris Whisp         | Apoyar la evaluación del riesgo de deforestación.                              |
+| Identificación física   | Códigos QR y UUID        | Vincular entregas y lotes físicos con sus registros digitales.                 |
+| Inteligencia artificial | Microsoft Copilot Studio | Consultar evidencias, explicar alertas y facilitar la revisión de expedientes. |
+| Desarrollo asistido     | GitHub Copilot           | Generar código, pruebas y documentación.                                       |
+| Expedientes             | ReportLab                | Generar documentos PDF por lote.                                               |
+
+## **2. Arquitectura propuesta**
+
+**Registro de fincas**
+
+Leaflet + GeoJSON
+
+**Evaluación satelital**
+
+Open Foris Whisp
+
+## **Acopio — Núcleo del sistema**
+
+React + PWA + IndexedDB
+
+Entregas, pesaje, mezclas y códigos QR
+
+Sincronización al recuperar conexión
+
+**Backend — FastAPI**
+
+Reglas de negocio y API REST
+
+**PostgreSQL + PostGIS**
+
+Fincas, geometrías, entregas, lotes y evidencias
+
+**Copilot Studio**
+
+Análisis y revisión asistida mediante la API
+
+**Expediente digital**
+
+Exportadora y comprador
+
+## **3. Tecnologías para el análisis satelital**
+
+Aquí hay una herramienta que les puede ahorrar muchísimo trabajo: **Open Foris Whisp**, desarrollada por la FAO.
+
+Permite enviar las geometrías de las parcelas mediante una API en formato GeoJSON y obtener indicadores de riesgo ambiental utilizando diferentes fuentes de información geográfica.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://www.openforis.org\&sz=32)
+
+Open Foris+1
+
+
+
+- [Probar Open Foris Whisp](https://whisp.openforis.org/?utm_source=chatgpt.com)
+- [Documentación de Leaflet-Geoman](https://geoman.io/docs/leaflet?utm_source=chatgpt.com)
+
+No tendrían que desarrollar desde cero un modelo de inteligencia artificial para detectar deforestación. Podrían aprovechar Whisp y concentrarse en conectar sus resultados con la trazabilidad del café.
+
+Para generar los polígonos automáticamente, podrían explorar posteriormente **SAM (Segment Anything Model)**, aunque requeriría imágenes adecuadas y validación humana.
+
+## **4. ¿Cómo funcionaría el acopio sin internet?**
+
+Aquí utilizaríamos tres tecnologías fundamentales:
+
+| Tecnología | Responsabilidad                                                                                             |
+| ---------- | ----------------------------------------------------------------------------------------------------------- |
+| PWA        | Permite utilizar la aplicación desde un celular, incluso sin conexión, después de su configuración inicial. |
+| IndexedDB  | Guarda localmente los registros realizados por Hernán.                                                      |
+| Dexie.js   | Facilita el manejo de la base de datos local.                                                               |
+
+Cuando vuelva internet, la aplicación envía los registros pendientes al backend. Cada operación tendría un identificador único para evitar duplicados.
+
+También necesitaríamos controlar los conflictos de sincronización y evitar que dos dispositivos utilicen simultáneamente los mismos kilos disponibles.
+
+## **5. ¿Cómo conectar Copilot sin Azure?**
+
+Podemos desarrollar nuestra propia API REST con FastAPI y conectarla a Copilot Studio mediante conectores personalizados o herramientas REST.
+
+Microsoft permite extender los agentes de Copilot Studio con servicios externos mediante estas interfaces.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://learn.microsoft.com\&sz=32)
+
+Microsoft Learn+1
+
+
+
+Por ejemplo:
+
+| Endpoint                     | Función                              |
+| ---------------------------- | ------------------------------------ |
+| `GET /fincas/{id}`           | Consultar información de una finca.  |
+| `GET /lotes/{id}`            | Consultar la composición de un lote. |
+| `GET /lotes/{id}/evidencias` | Consultar evidencia ambiental.       |
+| `GET /lotes/{id}/pendientes` | Identificar documentación faltante.  |
+| `GET /lotes/{id}/expediente` | Obtener el expediente consolidado.   |
+
+Copilot utilizaría estos servicios para responder preguntas en lenguaje natural, sin tener acceso directo e ilimitado a la base de datos.
+
+## **6. ¿Qué utilizaría realmente para el MVP de hoy?**
+
+Para no complicar demasiado el desarrollo, reduciría la arquitectura inicial a lo siguiente:
+
+| Tecnología           | Prioridad              |
+| -------------------- | ---------------------- |
+| React + TypeScript   | Esencial               |
+| IndexedDB + Dexie.js | Esencial               |
+| Python + FastAPI     | Esencial               |
+| SQLite               | Suficiente para el MVP |
+| Leaflet + GeoJSON    | Esencial               |
+| Open Foris Whisp     | Integración ambiental  |
+| QR + UUID            | Esencial               |
+| Copilot Studio       | Integración de IA      |
+| GitHub Copilot       | Apoyo al desarrollo    |
+| PostgreSQL + PostGIS | Escalamiento posterior |
+| SAM                  | Fase futura            |
+
+SQLite nos permitiría empezar rápidamente y migrar posteriormente a PostgreSQL con PostGIS.
+
+## **7. Propuesta para enviarle a tu equipo**
+
+Estuve revisando las posibles tecnologías para implementar la solución sin depender de Azure.
+
+Podríamos utilizar React y TypeScript para el frontend, una PWA con IndexedDB y Dexie.js para garantizar el funcionamiento offline en el acopio, y Python con FastAPI para el backend. Inicialmente podemos trabajar con SQLite y posteriormente escalar a PostgreSQL con PostGIS.
+
+Para la parte geográfica, podemos utilizar Leaflet y GeoJSON, integrando Open Foris Whisp, una herramienta de la FAO que permite evaluar riesgos de deforestación mediante información geográfica.
+
+La trazabilidad se manejaría mediante identificadores únicos y códigos QR, conservando las relaciones entre fincas, entregas y lotes.
+
+Finalmente, podríamos conectar Microsoft Copilot Studio a nuestra API REST para consultar la composición de los lotes, identificar evidencias faltantes y facilitar la revisión de los expedientes.
+
+**Importante:** estas tecnologías son una propuesta, no decisiones confirmadas del equipo. Debemos verificar el acceso a Copilot Studio, la disponibilidad de la API de Whisp y el entorno de despliegue.
+
+No necesitamos contratar infraestructura de Azure directamente, aunque Copilot Studio seguirá dependiendo de los servicios en la nube de Microsoft y de las licencias correspondientes.
