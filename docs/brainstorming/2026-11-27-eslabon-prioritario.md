@@ -179,6 +179,22 @@ Los tres convergen en las mismas cuatro preguntas: **quién captura el polígono
 
 Los polígonos prueban que **la finca** está limpia; el acopio prueba que **el café del lote salió de esas fincas** (condición 1 de Anke). Flujo: identificar la finca en la recepción (cédula/QR, segundos) → pesaje, humedad y defectos (lo que Hernán ya anota, ahora digital y sin conexión) → **separar por estado de cumplimiento, no por finca**: bodega "apta UE" (finca en verde) vs. "no verificada" (va a EE. UU., Asia, etc.) → balance de masa en la recepción → pago y recibo por WhatsApp → lote consolidado con su composición (evento EPCIS de agregación) → despacho a la trilla con ID de lote y sincronización con el Wi-Fi del acopio. El acopio es además el punto de captura (tablet, promotores) y el canal por donde la prima vuelve a Rosa.
 
+### Siguiente dolor de Hernán (respuesta a la pregunta de priorización)
+
+- **Le quita el sueño:** la humedad en la bodega (lotes que se dañan mientras esperan → pérdida de calidad = pérdida de plata); la seguridad y las vías cortadas que atrasan las salidas.
+- **Le cuesta en plata:** controlar la humedad y el personal extra en los picos de cosecha.
+- **Le cuesta en confianza:** cualquier cambio que parezca **controlar al productor** (más papeleo, retener el pago) y el **riesgo del efectivo**.
+- **Pregunta:** ¿quién financia la capacitación y el equipo?
+
+**Insight (IA, sin confirmar):** humedad y vías son el mismo problema → las vías cortadas alargan la espera en bodega y la espera daña los lotes. La causa es *tiempo en bodega × falta de control*.
+
+**Propuestas de la IA sin confirmar:**
+- Fase 1, sin hardware: usar la humedad ya medida en la recepción + los días en bodega para alertar qué lotes están en riesgo y **priorizar su despacho**. Respeta la "madurez por etapas".
+- Fase 2: sensores baratos de humedad y temperatura en la bodega.
+- **Regla de diseño:** nunca retener el pago. Una alerta del balance de masa o una finca en gris solo cambian a qué bodega va el café, no el pago ni el precio base. El café no verificado se paga igual; el verificado gana un bono.
+- La captura digital libera al auxiliar que hoy pasa el papel a Excel → menos personal extra en los picos.
+- Financiación, modelo de cofinanciación por validar: exportadoras (equipo para sus acopios proveedores, a cambio de expedientes más baratos); compradoras (prima; la CS3D prevé apoyo a socios pequeños); Asoexport Academy (capacitación); técnicos de la cooperativa y líderes (formación en cascada); programas públicos de conectividad (p. ej. Centros Digitales MinTIC); Microsoft (por explorar con el AE). Hernán no pone dinero por adelantado.
+
 ### Embudo de captura (propuesta)
 
 Reutilizar (1) → pre-dibujo con IA (2) → confirmación del productor en la fila (3) o por WhatsApp (6) → validación satelital automática → campo solo para la muestra y los casos en rojo (4/5/8), con validación vecinal (7) como control adicional. Incentivos: carril rápido (10) + prima.
