@@ -2,7 +2,7 @@
 
 - **Fecha:** 2026-11-27
 - **Participantes:** Samuel Osorio (CSA) + IA
-- **Estado:** 🟡 En discusión (prototipo funcional, umbrales sin calibrar)
+- **Estado:** 🟡 En discusión (prototipo funcional; decidido: polígono vía número predial)
 - **Diseño relacionado:** ninguno todavía · código en [`prototipos/semaforo_satelital/`](../../prototipos/semaforo_satelital/)
 
 ## Objetivo de la sesión
@@ -86,9 +86,9 @@ despejadas · 🔴 con ≥2 fuentes con señal · 🟡 con 1 · 🟢 con ninguna
 
 ## Pendientes
 
-- [ ] Agregar el JRC Global Forest Cover 2020 como línea base oficial — SE / equipo
+- [x] Agregar el JRC Global Forest Cover 2020 como línea base oficial — hecho en el seguimiento
 - [ ] Conseguir 1–2 polígonos reales de fincas para calibrar umbrales (Hernán ofreció técnicos) — Samuel
-- [ ] Umbral de área y confianza para las alertas de GFW — equipo
+- [x] Umbral de área y confianza para las alertas de GFW — hecho (provisional)
 - [ ] Evaluar Sentinel‑1 para zonas muy nubladas (ojo con la ladera) — equipo
 - [ ] Hacer commit del prototipo — Samuel
 
@@ -97,3 +97,96 @@ despejadas · 🔴 con ≥2 fuentes con señal · 🟡 con 1 · 🟢 con ninguna
 - ¿Cómo distinguir zoca o poda de pérdida de bosque real? ¿Con la serie temporal o con un registro de renovación de la FNC?
 - ¿Qué clasificación de "bosque 2020" aceptarán Anke y la autoridad UE para el café con sombrío?
 - ¿El grupo debe pedir una clave de GFW institucional en lugar de una personal?
+
+## Seguimiento 2026-11-27 — línea base JRC y polígonos de prueba
+
+### Qué se hizo
+
+- **JRC Global Forest Cover 2020 v4 integrado como línea base oficial.** Se
+  publica como un solo COG de 38 GB en el FTP del JRC (CC BY 4.0). Se lee solo
+  la ventana de la finca, en unos 3 s y sin clave. Verificado en la Amazonía
+  (100 % de bosque) y en Guaviare (57 %).
+- **Polígonos de prueba:** no hay polígonos reales de fincas todavía. Se tomaron
+  6 lotes de café de **OpenStreetMap** (`crop=coffee`; hay 251 en Colombia,
+  la mayoría de 1 a 4 ha) en Cauca, Quindío, Antioquia, Tolima, Santander y
+  Nariño, más una zona de control con deforestación en Guaviare. Están en
+  `prototipos/semaforo_satelital/ejemplos/`.
+- **Nuevas reglas:** si el JRC no ve bosque en 2020, el semáforo da verde y
+  las demás señales quedan como informativas. GFW cuenta solo con alertas de
+  confianza alta y con umbral de área.
+
+### Resultados
+
+Las 7 fincas cafeteras dan 🟢 (0 ha de bosque en el JRC, 0 alertas de GFW).
+El control de Guaviare da 🔴 (70 ha de bosque en 2020, 11,6 ha con alertas,
+caída de NDVI). Tabla completa en el README del prototipo.
+
+### Hallazgos (corrigen lo anterior)
+
+- **⚠️ Corrección:** la caída de NDVI que se atribuyó a la zoca era un **bug**.
+  Desde 2022, ESA suma 1000 a las reflectancias de Sentinel‑2 (procesamiento
+  04.00). Corregido, el NDVI se mantiene o sube en 6 de las 7 fincas.
+- **El JRC no cuenta el café como bosque y WorldCover sí** (99–100 % de
+  "árboles"). La línea base debe ser el JRC. Con WorldCover, todas las fincas
+  cafeteras habrían quedado bajo sospecha. Esto resuelve en buena parte la
+  preocupación por el café con sombrío.
+- **Esri LULC es ruidoso a escala de finca** (falsa pérdida de 0,96 ha en
+  Antioquia). Sirve como señal secundaria, nunca sola.
+- Las nubes no fueron problema en ningún caso probado.
+
+### Propuestas de la IA sin confirmar
+
+- Proponer en el diseño el **JRC 2020 como línea base**, GFW como señal
+  principal de cambio, y NDVI y LULC como señales de apoyo.
+- Para el piloto, la mayoría de fincas cafeteras saldrían verdes por línea
+  base. El trabajo de campo se concentraría en las fincas con bosque en el
+  JRC (frontera agrícola), lo que abarata la verificación.
+
+### Pendientes nuevos
+
+- [ ] Pedir a Hernán o a los técnicos 5–10 polígonos reales, incluidas fincas que limiten con bosque — Samuel
+- [ ] Encontrar fincas cafeteras con bosque en el JRC para probar la rama amarilla — equipo
+- [ ] Confirmar con el SE que el JRC GFC2020 es aceptable como referencia ante Anke y la UE — SE
+
+### Preguntas abiertas nuevas
+
+- ¿El JRC subestima el café con sombrío denso que en realidad sí es bosque según la definición FAO?
+
+## Seguimiento 2026-11-27 (2) — cómo obtener el polígono sin tenerlo
+
+### Problema
+
+No hay polígonos reales de fincas disponibles: el SICA de la FNC es
+restringido, no hay datasets abiertos de fincas cafeteras de Colombia y el
+catastro del IGAC no se pudo descargar de forma automática.
+
+### Decisión del equipo
+
+- ✅ **El polígono se obtiene a partir del número predial.** El productor lo
+  entrega (viene en el recibo del impuesto predial), se busca el predio en el
+  catastro abierto del IGAC y de ahí sale el lindero oficial. Elegida por el
+  equipo (Samuel) frente a pedir que el productor dibuje o camine su finca.
+
+### Ajustes propuestos por la IA (sin confirmar)
+
+- **El predio no es el lote de café.** El lindero catastral incluye todo el
+  predio (rastrojo, bosque, casa). La IA delimita dentro del predio el área
+  con café sobre la imagen satelital y una persona confirma. Sin este paso,
+  un predio con un pedazo de bosque que no se cultiva quedaría en amarillo o
+  rojo sin razón.
+- **El predial no prueba de dónde salió el café.** Prueba que el terreno
+  existe; el vínculo con el lote físico lo da el registro en el acopio
+  (condición 1 de Anke).
+- **Plan B obligatorio (inclusión):** muchos productores no tienen el predio
+  a su nombre (poseedores, arrendatarios, sucesiones sin trámite) o el
+  catastro rural está desactualizado. Para ellos: punto GPS + hectáreas
+  declaradas (posible en el EUDR para fincas de menos de 4 ha).
+- **Escalonar por riesgo:** el punto sirve para todos desde el día 1; el
+  polígono del predial se prioriza en fincas cerca de bosque según el JRC.
+
+### Pendientes nuevos
+
+- [ ] Confirmar que el número predial viene en el recibo y que la capa de terrenos del catastro abierto del IGAC lo trae como campo consultable (geoportal sin respuesta el 2026-11-27) — SE
+- [ ] Descargar el catastro de un departamento cafetero (p. ej. Quindío) para probar la búsqueda por número predial con el semáforo — Samuel
+- [ ] Estimar qué porcentaje de productores tiene el predio a su nombre (informalidad de la tierra) — AE / CSA con Hernán
+- [ ] Revisar si exponer el número predial es dato personal sensible (consentimiento, Ley 1581) — SE
