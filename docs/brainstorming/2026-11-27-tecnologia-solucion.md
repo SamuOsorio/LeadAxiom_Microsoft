@@ -58,7 +58,7 @@ el acopio. Las tecnologías se complementan y el equipo aún debe confirmar el s
 | 4 | **PostgreSQL + PostGIS** | Conservar relaciones entre fincas, entregas y lotes, y consultar geometrías. | Puede funcionar en el servidor del acopio con red local y energía disponibles. |
 | 5 | **Leaflet + Leaflet-Geoman + GeoJSON** | Visualizar, dibujar, corregir e intercambiar polígonos de las parcelas. | Guardar geometrías localmente y preparar mapas por zona con derechos de uso offline. |
 | 6 | **UUID + códigos QR** | Identificar registros, entregas y lotes físicos con continuidad durante los cortes. | Generación y lectura local. Consultar los datos asociados requiere tenerlos descargados o sincronizar. |
-| 7 | **Open Foris Whisp** | Obtener indicadores ambientales por parcela y conservar sus fuentes y resultados. | Solicitar análisis al recuperar conexión y recogerlos de forma asíncrona. |
+| 7 | **RADD/Sentinel-1 + procesamiento Python; Whisp como complemento** | Evaluar perturbaciones por parcela con radar y contrastar otras fuentes. | Procesamiento central y asíncrono; sincronizar resultados pequeños al recuperar conexión. |
 | 8 | **ReportLab** | Generar el expediente PDF por lote con su composición, evidencias y pendientes. | Puede ejecutarse en el servidor local con los datos disponibles. |
 
 IndexedDB y Dexie cubren el almacenamiento local. La aplicación debe implementar
@@ -114,3 +114,96 @@ kilos y una parcela con evidencia pendiente.
 Quedan por confirmar experiencia del equipo, dispositivos, duración de los
 cortes, volumen de entregas y energía/equipo disponible en el acopio. La prueba
 resolverá el alcance antes de cerrar el diseño de implementación.
+
+## Arquitectura recomendada con Sentinel-1 — 2026-11-27
+
+### Evidencia de la conversación de datos satelitales
+
+El registro describe un prototipo exploratorio con WorldCover 2020, cobertura
+Esri/IO, Sentinel-2/NDVI y alertas integradas de GFW. Sentinel-1 directo figura
+como pendiente. Los umbrales son provisionales y la prueba usó una localización
+sin polígono real confirmado. Durante esta revisión el archivo de código citado
+en ese registro no se encontró en el checkout; sus resultados se toman como lo
+reportado en la conversación, pendientes de reproducción.
+
+Se recomienda incorporar radar conservando la captura offline y la trazabilidad
+del acopio. La arquitectura es una propuesta de la IA, pendiente de aprobación
+del equipo y validación con parcelas reales.
+
+### Componentes y responsabilidades
+
+| Ubicación | Componente | Responsabilidad |
+|---|---|---|
+| Teléfono del técnico | PWA React/TypeScript, IndexedDB/Dexie, Leaflet/Geoman | Captura de finca y polígono, mapa preparado y cola local. |
+| Acopio | FastAPI + PostgreSQL/PostGIS, accesibles por Wi-Fi local con HTTPS | Recepción, pesos, calidad, movimientos, composición de lotes y salida persistente de sincronización. |
+| Servicio central | FastAPI + PostgreSQL/PostGIS | Registro compartido de parcelas, evaluaciones, copia sincronizada de eventos y permisos del portal. |
+| Servicio central | Proceso Python con trabajos persistentes en PostgreSQL | Consultar datos satelitales, reintentar consultas, ejecutar análisis y registrar su versión. |
+| Servicio central | Almacenamiento privado de archivos | GeoJSON versionado, resultados JSON, recortes y expedientes con acceso autorizado. |
+| Portal web | React + API autorizada + ReportLab | Consulta por lote, evidencias, pendientes y PDF para exportador/comprador. |
+
+El servidor del acopio es la autoridad de los movimientos y saldos de su
+inventario. Las operaciones enviadas por dispositivos aislados quedan pendientes
+de consolidación hasta validar cantidades allí. El servicio central conserva
+una copia de los eventos aceptados, con IDs únicos y confirmación durable.
+La sincronización utiliza API y eventos, con versiones de registros y resolución
+explícita de conflictos. El registro de parcelas admite captura asistida y
+revisión de duplicados y de la procedencia del polígono.
+
+### Ruta recomendada del análisis radar
+
+1. Al sincronizar un polígono se crea un trabajo que referencia su versión,
+   periodo de evaluación y método.
+2. Para el MVP se consultan alertas RADD derivadas de Sentinel-1 a través de
+   la integración de GFW. Se conserva fuente, fecha, cobertura y confianza.
+3. Para análisis directo de imágenes se incorpora un adaptador a Sentinel-1
+   RTC mediante el catálogo STAC de Planetary Computer u otra colección
+   verificada. Confirmar cobertura temporal, autorización de lectura y cuotas
+   antes de cerrar la elección. Rasterio, NumPy y herramientas STAC pueden
+   procesar recortes y series temporales en el servidor.
+4. Comparar observaciones con geometría de adquisición y polarización
+   compatibles. Evaluar corrección del terreno, sombras, superposición radar,
+   ruido y cambios estacionales. Calibrar el método con parcelas conocidas.
+5. Contrastar el resultado con referencia de bosque/cobertura de 2020, datos
+   ópticos disponibles y evidencia en campo. Resolver la incorporación de JRC
+   y fuentes nacionales como pendiente específico de datos.
+6. El semáforo considera suficiencia de evidencia, cobertura de cada producto,
+   calidad y revisión humana. Las alertas integradas que ya contienen RADD y
+   el propio RADD comparten procedencia y no se cuentan como corroboración
+   independiente. Conservar conflictos entre mapas como motivo de revisión.
+7. La evaluación queda vinculada al polígono evaluado y a los lotes que usen
+   ese origen. Una revisión posterior conserva la evaluación histórica y
+   genera un aviso sobre los lotes relacionados.
+
+Sentinel-1 adquiere radar con nubosidad y de noche. En ladera se necesita control
+de calidad geométrica. RADD está restringido por su máscara de bosque húmedo
+tropical primario; una parcela fuera de esa cobertura necesita otras evidencias.
+Las señales de perturbación requieren interpretación para distinguir sus causas.
+
+### Resultados y conectividad
+
+- El teléfono envía registros, geometrías y documentos comprimidos cuando hay señal.
+- Los procesos centrales consultan imágenes y alertas con su propia conexión.
+- El acopio recibe semáforo, fecha, motivos, cobertura y evidencias resumidas.
+- El estado gris representa evidencia insuficiente; amarillo requiere revisión;
+  rojo prioriza investigación; verde requiere evidencia suficiente sin señales
+  relevantes bajo el método validado. La aceptación comercial se registra como
+  una decisión humana con responsable y fecha.
+- Cada expediente conserva polígono/versiones, fuentes y periodos, identificadores
+  de escenas o alertas, parámetros, revisión y composición física del lote.
+- Whisp permanece como adaptador complementario. Sus capas deben registrarse
+  para controlar la procedencia compartida con otros análisis.
+
+### Alcance de validación
+
+Primero, reproducir el prototipo descrito y asegurar acceso a las colecciones
+elegidas. Después, probar una parcela con nubosidad, una con renovación por zoca,
+una de ladera y un caso con cambio forestal conocido. Evaluar falsos positivos,
+datos insuficientes y tiempos de procesamiento. La demo debe conservar el
+registro de entregas durante la indisponibilidad del análisis remoto.
+
+Referencias públicas consultadas:
+
+- [Copernicus: Sentinel-1](https://dataspace.copernicus.eu/data-collections/copernicus-sentinel-missions/sentinel-1).
+- [Wageningen: RADD, cobertura y limitaciones](https://www.wur.nl/en/research/products-services/radd-forest-disturbance-alert).
+- [Microsoft: ejemplo de acceso a Sentinel-1 RTC](https://github.com/microsoft/PlanetaryComputerExamples/blob/main/datasets/sentinel-1-rtc/sentinel-1-rtc-example.ipynb).
+- [Copernicus: procesamiento SAR y corrección del terreno](https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/S1GRD.html).
