@@ -13,5 +13,6 @@ falta.
 
 | Fecha | Tema | Participantes | Estado |
 |-------|------|---------------|--------|
+| 2026-11-27 | [Tecnología y arquitectura del MVP](2026-11-27-tecnologia-solucion.md) | Usuario del proyecto + IA | Base elegida con SQLite; diseño técnico propuesto |
 | 2026-11-27 | [Datos satelitales y prototipo del semáforo](2026-11-27-datos-satelitales.md) | Samuel Osorio + IA | 🟡 En discusión |
 | 2026-11-27 | [Eslabón prioritario de la cadena](2026-11-27-eslabon-prioritario.md) | Samuel Osorio + IA | 🟡 En discusión |

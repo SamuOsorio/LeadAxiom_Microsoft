@@ -2,8 +2,68 @@
 
 - **Fecha de revisión:** 2026-11-27
 - **Participantes:** usuario del proyecto + IA
-- **Estado:** recomendación tecnológica pendiente de elección del equipo. Yggdrasil se excluye del MVP para las condiciones actuales.
-- **Diseño relacionado:** pendiente.
+- **Estado:** base del MVP elegida por el usuario con SQLite. Detalles técnicos del diseño propuestos para revisión.
+- **Diseño relacionado:** [Arquitectura del MVP](../specs/2026-11-27-arquitectura-mvp-design.md).
+
+## Decisión vigente del MVP
+
+El usuario eligió PWA React/TypeScript, Service Worker, IndexedDB/Dexie,
+UUID/QR, cola de operaciones, FastAPI y SQLite para la demo, con polígonos
+GeoJSON y Copilot Studio condicionado al acceso. El diseño relacionado define
+un backend único para el acopio y la consulta de Laura. PostgreSQL/PostGIS y la
+separación entre servidor de acopio y servicio central quedan como evolución.
+Las propuestas de arquitectura anteriores de este registro sirven de antecedente.
+
+### Búsqueda catastral por número predial
+
+La conversación de datos satelitales recoge la decisión del equipo de usar el
+número predial como vía principal para recuperar el lindero catastral. La PWA
+registra municipio y código sin señal. FastAPI consulta la fuente del IGAC o del
+gestor al sincronizar, con importación de un extracto oficial como respaldo.
+La capa nacional consultada documenta geometría poligonal y el campo del NPN.
+Falta probar una coincidencia completa en el municipio piloto.
+
+El técnico confirma la parcela cafetera con ayuda del lindero, el mapa y,
+cuando se requiera, GPS de campo. Se propone evaluar esa parcela versionada con
+JRC 2020 y alertas RADD de Sentinel-1. La recepción sigue disponible si falta
+el número predial o el polígono, y Laura ve el pendiente en el expediente.
+
+### Entrega comercial y comprador
+
+El usuario confirma que LeadAxiom montará, operará y venderá el servicio. El
+despliegue objetivo del MVP es un servidor alojado bajo nuestra operación,
+accesible mediante HTTPS; la laptop se usa para desarrollo y pruebas. La PWA
+guarda registros durante cortes de 3G y sincroniza después con ese servicio.
+
+La IA recomienda validar una exportadora como cliente pagador inicial y una
+cooperativa/acopio proveedor como socio operativo del piloto. Asoexport es un
+aliado propuesto de acceso al sector o un posible promotor de contratación
+conjunta. Los caficultores participan mediante incorporación asistida financiada
+en el contrato. Esta hipótesis requiere validar presupuesto y compra con actores
+reales. El esquema propuesto combina incorporación inicial y suscripción con
+capacidad incluida. La infraestructura, soporte, copias, actualización y costo
+de revisión/visitas forman parte del modelo económico.
+
+El diseño relacionado incorpora alcance por organización, acceso autorizado a
+lotes, almacenamiento persistente, copias y recuperación. SQLite se conserva
+para el MVP de una instancia. La evolución a varios acopios e instancias prevé
+PostgreSQL/PostGIS y almacenamiento de objetos privado.
+
+### Cierre del diseño del MVP
+
+La tabla del usuario fija cuatro momentos de demostración: recepción offline,
+mezcla con composición por entrega, reintentos de sincronización y consulta de
+faltantes por Laura. El diseño relacionado desarrolla ese flujo con un único
+backend SQLite. La IA propone un dispositivo autorizado para recepciones y
+mezclas del acopio, reservas locales de cantidades, confirmación idempotente
+del servidor y otro navegador para consulta. Este límite se incorporó tras una
+revisión técnica del problema de mezclar físicamente el mismo saldo desde dos
+equipos aislados. El equipo debe revisar esos detalles antes de construir.
+
+Para el módulo ambiental se propone RADD derivado de Sentinel-1 y trabajos
+persistentes con resultados trazables. El análisis directo de escenas RTC queda
+para una iteración posterior. Copilot permanece condicionado al acceso y al
+endpoint HTTPS disponible. La consulta base del expediente se implementa en web.
 
 ## Objetivo y condiciones confirmadas
 
@@ -55,7 +115,7 @@ el acopio. Las tecnologías se complementan y el equipo aún debe confirmar el s
 | 1 | **IndexedDB + Dexie.js** | Conservar fincas, entregas y operaciones pendientes dentro del dispositivo. | Funciona localmente. Implementar y probar persistencia, cuotas y sincronización. |
 | 2 | **PWA + Service Workers + React/TypeScript** | Abrir una interfaz ligera de captura, recepción y consulta durante los cortes. | Preparación inicial con conexión y caché de los recursos necesarios. |
 | 3 | **Python + FastAPI** | Validar cantidades, registrar mezclas y recibir operaciones sin duplicarlas. | Disponible por red local si corre en el acopio. Las conexiones remotas esperan señal. |
-| 4 | **PostgreSQL + PostGIS** | Conservar relaciones entre fincas, entregas y lotes, y consultar geometrías. | Puede funcionar en el servidor del acopio con red local y energía disponibles. |
+| 4 | **SQLite para el MVP** | Conservar relaciones entre fincas, entregas y lotes, confirmaciones y geometrías GeoJSON. | Archivo persistente detrás de FastAPI en el servidor de demo. PostgreSQL/PostGIS como evolución. |
 | 5 | **Leaflet + Leaflet-Geoman + GeoJSON** | Visualizar, dibujar, corregir e intercambiar polígonos de las parcelas. | Guardar geometrías localmente y preparar mapas por zona con derechos de uso offline. |
 | 6 | **UUID + códigos QR** | Identificar registros, entregas y lotes físicos con continuidad durante los cortes. | Generación y lectura local. Consultar los datos asociados requiere tenerlos descargados o sincronizar. |
 | 7 | **RADD/Sentinel-1 + procesamiento Python; Whisp como complemento** | Evaluar perturbaciones por parcela con radar y contrastar otras fuentes. | Procesamiento central y asíncrono; sincronizar resultados pequeños al recuperar conexión. |
@@ -115,7 +175,7 @@ Quedan por confirmar experiencia del equipo, dispositivos, duración de los
 cortes, volumen de entregas y energía/equipo disponible en el acopio. La prueba
 resolverá el alcance antes de cerrar el diseño de implementación.
 
-## Arquitectura recomendada con Sentinel-1 — 2026-11-27
+## Antecedente de arquitectura con Sentinel-1 — 2026-11-27
 
 ### Evidencia de la conversación de datos satelitales
 
